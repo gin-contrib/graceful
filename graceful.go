@@ -215,9 +215,8 @@ func (g *Graceful) RunWithContext(ctx context.Context) error {
 	g.lock.Lock()
 
 	for _, srv := range g.listenAndServe {
-		safeCopy := srv
 		eg.Go(func() error {
-			if err := safeCopy(); err != nil && err != http.ErrServerClosed {
+			if err := srv(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 				return err
 			}
 			return nil
